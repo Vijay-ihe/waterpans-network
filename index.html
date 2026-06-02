@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>WaterPans Global Network</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #0f1f3d;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 20px 10px 10px 10px;
+}
+
+header h1 {
+  margin: 0;
+  font-weight: 600;
+}
+
+header p {
+  margin-top: 6px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.stats-bar {
+  text-align: center;
+  background: #132850;
+  padding: 10px;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+#map {
+  height: 82vh;
+  width: 100%;
+}
+
+.popup h3 {
+  margin: 5px 0;
+}
+
+.popup {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.partner-section {
+  margin-top: 8px;
+}
+
+.partner-section b {
+  display: block;
+  margin-bottom: 4px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>WaterPans Global Network</h1>
+  <p>Country-Based Partners, Alumni & Student Presence</p>
+</header>
+
+<div class="stats-bar">
+  🎓 Alumni: 55 &nbsp;&nbsp; | &nbsp;&nbsp; 👩‍🎓 Current Students: 16
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+// Initialize map
+var map = L.map('map').setView([5, 20], 2);
+
+// Light clean tile
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+
+// Custom circle style
+function createCircle(lat, lng, color, popupContent) {
+  L.circleMarker([lat, lng], {
+    radius: 12,
+    fillColor: color,
+    color: "#ffffff",
+    weight: 2,
+    opacity: 1,
+    fillOpacity: 0.9
+  }).addTo(map).bindPopup(popupContent);
+}
+
+
+// ---------------- Netherlands ----------------
+var nlPopup = `
+<div class="popup">
+  <h3>🇳🇱 Netherlands</h3>
+  <div>
+    <b>Academic & Institutional Partners</b>
+    Deltares<br>
+    TNO<br>
+    KWR Water Research Institute<br>
+    IGRAC<br>
+    UNESCO
+  </div>
+  <div class="partner-section">
+    Alumni & student base connected through core academic hub.
+  </div>
+</div>
+`;
+
+createCircle(52.3676, 4.9041, "#1e88e5", nlPopup);
+
+
+// ---------------- Kenya ----------------
+var kePopup = `
+<div class="popup">
+  <h3>🇰🇪 Kenya</h3>
+  <div>
+    <b>Regional Collaboration</b>
+    Shell<br>
+    Asian Institute of Technology<br>
+    United Nations University<br>
+    Field Water Sector Partners
+  </div>
+  <div class="partner-section">
+    Active alumni and regional engagement.
+  </div>
+</div>
+`;
+
+createCircle(-1.286389, 36.817223, "#43a047", kePopup);
+
+
+// ---------------- Tanzania ----------------
+var tzPopup = `
+<div class="popup">
+  <h3>🇹🇿 Tanzania</h3>
+  <div>
+    <b>Regional Collaboration</b>
+    IAEA<br>
+    Helmholtz Centre (UFZ)<br>
+    UNESCO-IHP<br>
+    Governance & Water Research Partners
+  </div>
+  <div class="partner-section">
+    Field collaboration and alumni impact region.
+  </div>
+</div>
+`;
+
+createCircle(-6.7924, 39.2083, "#fb8c00", tzPopup);
+
+</script>
+
+</body>
+</html>
