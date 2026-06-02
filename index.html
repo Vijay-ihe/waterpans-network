@@ -44,22 +44,17 @@ header p {
   width: 100%;
 }
 
-.popup h3 {
-  margin: 5px 0;
-}
-
 .popup {
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+.popup h3 {
+  margin: 5px 0 8px 0;
 }
 
 .partner-section {
-  margin-top: 8px;
-}
-
-.partner-section b {
-  display: block;
-  margin-bottom: 4px;
+  margin-top: 10px;
 }
 </style>
 </head>
@@ -72,7 +67,7 @@ header p {
 </header>
 
 <div class="stats-bar">
-  🎓 Alumni: 55 &nbsp;&nbsp; | &nbsp;&nbsp; 👩‍🎓 Current Students: 16
+  Alumni: 55 &nbsp;&nbsp; | &nbsp;&nbsp; Current Students: 16
 </div>
 
 <div id="map"></div>
@@ -84,13 +79,13 @@ header p {
 // Initialize map
 var map = L.map('map').setView([5, 20], 2);
 
-// Light clean tile
+// Base map
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
 
-// Custom circle style
+// Helper to create circle markers
 function createCircle(lat, lng, color, popupContent) {
   L.circleMarker([lat, lng], {
     radius: 12,
@@ -106,9 +101,9 @@ function createCircle(lat, lng, color, popupContent) {
 // ---------------- Netherlands ----------------
 var nlPopup = `
 <div class="popup">
-  <h3>🇳🇱 Netherlands</h3>
+  <h3>Netherlands</h3>
   <div>
-    <b>Academic & Institutional Partners</b>
+    <b>Academic & Institutional Partners</b><br>
     Deltares<br>
     TNO<br>
     KWR Water Research Institute<br>
@@ -116,7 +111,8 @@ var nlPopup = `
     UNESCO
   </div>
   <div class="partner-section">
-    Alumni & student base connected through core academic hub.
+    <b>Alumni:</b> 55<br>
+    <b>Current Students:</b> 16
   </div>
 </div>
 `;
@@ -127,16 +123,17 @@ createCircle(52.3676, 4.9041, "#1e88e5", nlPopup);
 // ---------------- Kenya ----------------
 var kePopup = `
 <div class="popup">
-  <h3>🇰🇪 Kenya</h3>
+  <h3>Kenya</h3>
   <div>
-    <b>Regional Collaboration</b>
+    <b>Regional Partners</b><br>
     Shell<br>
     Asian Institute of Technology<br>
     United Nations University<br>
     Field Water Sector Partners
   </div>
   <div class="partner-section">
-    Active alumni and regional engagement.
+    <b>Alumni:</b> 55<br>
+    <b>Current Students:</b> 16
   </div>
 </div>
 `;
@@ -147,16 +144,17 @@ createCircle(-1.286389, 36.817223, "#43a047", kePopup);
 // ---------------- Tanzania ----------------
 var tzPopup = `
 <div class="popup">
-  <h3>🇹🇿 Tanzania</h3>
+  <h3>Tanzania</h3>
   <div>
-    <b>Regional Collaboration</b>
+    <b>Regional Partners</b><br>
     IAEA<br>
     Helmholtz Centre (UFZ)<br>
     UNESCO-IHP<br>
     Governance & Water Research Partners
   </div>
   <div class="partner-section">
-    Field collaboration and alumni impact region.
+    <b>Alumni:</b> 55<br>
+    <b>Current Students:</b> 16
   </div>
 </div>
 `;
