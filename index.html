@@ -1,167 +1,339 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8" />
-<title>WaterPans Global Network</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WaterPANS Network Map</title>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIINfQkN7mXL+yZCe9hxjXtxL0lPYT4hccM=" crossorigin=""/>
 
-<style>
-body {
-  margin: 0;
-  font-family: "Segoe UI", Arial, sans-serif;
-  background: #0f1f3d;
-  color: white;
-}
-
-header {
-  text-align: center;
-  padding: 20px 10px 10px 10px;
-}
-
-header h1 {
-  margin: 0;
-  font-weight: 600;
-}
-
-header p {
-  margin-top: 6px;
-  color: #cbd5e1;
-  font-size: 14px;
-}
-
-.stats-bar {
-  text-align: center;
-  background: #132850;
-  padding: 10px;
-  font-size: 14px;
-  letter-spacing: 0.5px;
-}
-
-#map {
-  height: 82vh;
-  width: 100%;
-}
-
-.popup {
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.popup h3 {
-  margin: 5px 0 8px 0;
-}
-
-.partner-section {
-  margin-top: 10px;
-}
-</style>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f6fbfc;
+      color: #12343b;
+    }
+    .header {
+      padding: 24px 32px;
+      background: linear-gradient(120deg, #005364, #42C1C7);
+      color: white;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 0.2px;
+    }
+    .header p {
+      margin: 8px 0 0;
+      max-width: 900px;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 116px);
+    }
+    .panel {
+      padding: 20px;
+      background: white;
+      border-right: 1px solid #d9e7ea;
+      overflow-y: auto;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: #eef8fa;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #d4edf1;
+    }
+    .kpi .number {
+      font-size: 26px;
+      font-weight: 700;
+      color: #005364;
+    }
+    .kpi .label {
+      font-size: 12px;
+      color: #43666d;
+      margin-top: 3px;
+    }
+    .filter-title {
+      font-weight: 700;
+      margin: 18px 0 10px;
+      color: #005364;
+    }
+    label {
+      display: block;
+      margin: 8px 0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      margin-right: 8px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #c8dfe4;
+      border-radius: 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .legend {
+      margin-top: 16px;
+      padding: 12px;
+      background: #f7fbfc;
+      border-radius: 12px;
+      border: 1px solid #dcecef;
+      font-size: 14px;
+    }
+    .legend div {
+      margin: 8px 0;
+    }
+    .dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .current { background: #007C8E; }
+    .former { background: #AFBE24; }
+    .partner { background: #DF7F1B; }
+    #map {
+      width: 100%;
+      height: calc(100vh - 116px);
+    }
+    .popup-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #005364;
+      margin-bottom: 8px;
+    }
+    .popup-section {
+      margin: 8px 0;
+    }
+    .popup-section strong {
+      color: #005364;
+    }
+    .popup-section ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+    }
+    .leaflet-popup-content {
+      min-width: 260px;
+      max-width: 360px;
+    }
+    .count-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e8f4f6;
+      font-size: 12px;
+      margin-left: 4px;
+      color: #005364;
+    }
+    @media (max-width: 800px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        border-right: none;
+        border-bottom: 1px solid #d9e7ea;
+      }
+      #map {
+        height: 70vh;
+      }
+    }
+  </style>
 </head>
-
 <body>
-
-<header>
-  <h1>WaterPans Global Network</h1>
-  <p>Country-Based Partners, Alumni & Student Presence</p>
-</header>
-
-<div class="stats-bar">
-  Alumni: 55 &nbsp;&nbsp; | &nbsp;&nbsp; Current Students: 16
-</div>
-
-<div id="map"></div>
-
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-
-<script>
-
-// Initialize map
-var map = L.map('map').setView([5, 20], 2);
-
-// Base map
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
-
-
-// Helper to create circle markers
-function createCircle(lat, lng, color, popupContent) {
-  L.circleMarker([lat, lng], {
-    radius: 12,
-    fillColor: color,
-    color: "#ffffff",
-    weight: 2,
-    opacity: 1,
-    fillOpacity: 0.9
-  }).addTo(map).bindPopup(popupContent);
-}
-
-
-// ---------------- Netherlands ----------------
-var nlPopup = `
-<div class="popup">
-  <h3>Netherlands</h3>
-  <div>
-    <b>Academic & Institutional Partners</b><br>
-    Deltares<br>
-    TNO<br>
-    KWR Water Research Institute<br>
-    IGRAC<br>
-    UNESCO
+  <div class="header">
+    <h1>WaterPANS Global Network Map</h1>
+    <p>
+      Explore the WaterPANS network of current students, former students, partners and Sustainable Waterpans project connections across Kenya, Tanzania and the Netherlands.
+    </p>
   </div>
-  <div class="partner-section">
-    <b>Alumni:</b> 55<br>
-    <b>Current Students:</b> 16
+
+  <div class="dashboard">
+    <aside class="panel">
+      <div class="kpis">
+        <div class="kpi"><div class="number" id="countryCount">0</div><div class="label">Countries</div></div>
+        <div class="kpi"><div class="number" id="totalCount">0</div><div class="label">Total records</div></div>
+        <div class="kpi"><div class="number" id="studentCount">0</div><div class="label">Current students</div></div>
+        <div class="kpi"><div class="number" id="partnerCount">0</div><div class="label">Partners</div></div>
+      </div>
+
+      <div class="filter-title">Search</div>
+      <input type="text" id="searchBox" placeholder="Search name, country or partner..." />
+
+      <div class="filter-title">Category</div>
+      <label><input type="checkbox" class="categoryFilter" value="Current students" checked> Current students</label>
+      <label><input type="checkbox" class="categoryFilter" value="Former students" checked> Former students</label>
+      <label><input type="checkbox" class="categoryFilter" value="Partners" checked> Partners</label>
+
+      <div class="filter-title">Country</div>
+      <select id="countryFilter">
+        <option value="All">All countries</option>
+      </select>
+
+      <div class="legend">
+        <strong>Legend</strong>
+        <div><span class="dot current"></span>Current students</div>
+        <div><span class="dot former"></span>Former students</div>
+        <div><span class="dot partner"></span>Partners</div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="map"></div>
+    </main>
   </div>
-</div>
-`;
 
-createCircle(52.3676, 4.9041, "#1e88e5", nlPopup);
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
+  <script>
+    const data = [{"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Current students", "name": "Edith Kurui", "organization": "", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Current students", "name": "FAITH SHARON AKARANGA", "organization": "", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Current students", "name": "Brian Ambale", "organization": "", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Current students", "name": "Kelvin Moenga", "organization": "", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Current students", "name": "Elizabeth Wanderi", "organization": "", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Current students", "name": "Mary Ogweno", "organization": "", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Former students", "name": "Alieu Jallow", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Former students", "name": "John Otieno Olang", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Former students", "name": "Jacob Paul Maluki", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Former students", "name": "Pius Opuru Manza", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Former students", "name": "AUMA AMANDA", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Partners", "name": "University of Eldorat", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Partners", "name": "International Livestock Research Institute (ILRI)", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Partners", "name": "FAO (Food and Agriculture Organization)", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Kenya", "lat": -0.0236, "lon": 37.9062, "category": "Partners", "name": "Water Resources Authority", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Former students", "name": "Abu Bakarr Bangura", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Former students", "name": "Thembekile Mncube", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Former students", "name": "Pius Opuru Manza", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Former students", "name": "Sami Ahmed Yousif Bashir", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Partners", "name": "OIKOS", "organization": "https://oikosea.co.tz/", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Partners", "name": "Mara Women Empowerment Assistance (MWEA)", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Partners", "name": "RUWASA (Rural Water Supply and Sanitation Agency)", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Partners", "name": "Water Quality Lab & Basin Authority", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Partners", "name": "Ministry of Water", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Tanzania", "lat": -6.369, "lon": 34.8888, "category": "Partners", "name": "Nelson Mandela Univ", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Current students", "name": "Mary Ogweno", "organization": "", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "Abu Bakarr Bangura", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "Thembekile Mncube", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "Pius Opuru Manza", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "Sami Ahmed Yousif Bashir", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "Alieu Jallow", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "John Otieno Olang", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "Jacob Paul Maluki", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "Pius Opuru Manza", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Former students", "name": "AUMA AMANDA", "organization": "IHE alumni", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Partners", "name": "IHE Delft", "organization": "Partner", "project": "Sustainable Waterpans"}, {"country": "Netherlands", "lat": 52.1326, "lon": 5.2913, "category": "Partners", "name": "Managing for Sustainability", "organization": "Partner", "project": "Sustainable Waterpans"}];
 
-// ---------------- Kenya ----------------
-var kePopup = `
-<div class="popup">
-  <h3>Kenya</h3>
-  <div>
-    <b>Regional Partners</b><br>
-    Shell<br>
-    Asian Institute of Technology<br>
-    United Nations University<br>
-    Field Water Sector Partners
-  </div>
-  <div class="partner-section">
-    <b>Alumni:</b> 55<br>
-    <b>Current Students:</b> 16
-  </div>
-</div>
-`;
+    const categoryColors = {
+      "Current students": "#007C8E",
+      "Former students": "#AFBE24",
+      "Partners": "#DF7F1B"
+    };
 
-createCircle(-1.286389, 36.817223, "#43a047", kePopup);
+    const map = L.map('map').setView([13, 27], 3);
 
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
 
-// ---------------- Tanzania ----------------
-var tzPopup = `
-<div class="popup">
-  <h3>Tanzania</h3>
-  <div>
-    <b>Regional Partners</b><br>
-    IAEA<br>
-    Helmholtz Centre (UFZ)<br>
-    UNESCO-IHP<br>
-    Governance & Water Research Partners
-  </div>
-  <div class="partner-section">
-    <b>Alumni:</b> 55<br>
-    <b>Current Students:</b> 16
-  </div>
-</div>
-`;
+    let markerLayer = L.layerGroup().addTo(map);
 
-createCircle(-6.7924, 39.2083, "#fb8c00", tzPopup);
+    function uniqueValues(field) {
+      return [...new Set(data.map(d => d[field]))].sort();
+    }
 
-</script>
+    function populateCountryFilter() {
+      const countryFilter = document.getElementById('countryFilter');
+      uniqueValues('country').forEach(country => {
+        const option = document.createElement('option');
+        option.value = country;
+        option.textContent = country;
+        countryFilter.appendChild(option);
+      });
+    }
 
+    function getSelectedCategories() {
+      return [...document.querySelectorAll('.categoryFilter:checked')].map(cb => cb.value);
+    }
+
+    function filteredData() {
+      const selectedCategories = getSelectedCategories();
+      const selectedCountry = document.getElementById('countryFilter').value;
+      const search = document.getElementById('searchBox').value.toLowerCase().trim();
+
+      return data.filter(d => {
+        const categoryMatch = selectedCategories.includes(d.category);
+        const countryMatch = selectedCountry === "All" || d.country === selectedCountry;
+        const searchText = `${d.name} ${d.country} ${d.organization} ${d.project} ${d.category}`.toLowerCase();
+        const searchMatch = search === "" || searchText.includes(search);
+        return categoryMatch && countryMatch && searchMatch;
+      });
+    }
+
+    function groupByCountry(records) {
+      const grouped = {};
+      records.forEach(d => {
+        if (!grouped[d.country]) {
+          grouped[d.country] = {
+            country: d.country,
+            lat: d.lat,
+            lon: d.lon,
+            records: []
+          };
+        }
+        grouped[d.country].records.push(d);
+      });
+      return Object.values(grouped);
+    }
+
+    function popupHtml(group) {
+      const categories = ["Current students", "Former students", "Partners"];
+      let html = `<div class="popup-title">${group.country}</div>`;
+      categories.forEach(cat => {
+        const items = group.records.filter(r => r.category === cat);
+        if (items.length > 0) {
+          html += `<div class="popup-section"><strong>${cat}</strong><span class="count-badge">${items.length}</span><ul>`;
+          items.forEach(item => {
+            const org = item.organization && item.organization !== "Partner" && item.organization !== "IHE alumni" 
+              ? ` — ${item.organization}` 
+              : "";
+            html += `<li>${item.name}${org}</li>`;
+          });
+          html += `</ul></div>`;
+        }
+      });
+      html += `<div class="popup-section"><strong>Project:</strong> Sustainable Waterpans</div>`;
+      return html;
+    }
+
+    function markerSize(count) {
+      return 12 + Math.min(count * 2.2, 28);
+    }
+
+    function updateKpis(records) {
+      const countries = new Set(records.map(d => d.country)).size;
+      document.getElementById('countryCount').textContent = countries;
+      document.getElementById('totalCount').textContent = records.length;
+      document.getElementById('studentCount').textContent = records.filter(d => d.category === "Current students").length;
+      document.getElementById('partnerCount').textContent = records.filter(d => d.category === "Partners").length;
+    }
+
+    function renderMap() {
+      markerLayer.clearLayers();
+      const records = filteredData();
+      updateKpis(records);
+      const groups = groupByCountry(records);
+
+      groups.forEach(group => {
+        const categoriesPresent = [...new Set(group.records.map(r => r.category))];
+        let color = "#005364";
+        if (categoriesPresent.length === 1) color = categoryColors[categoriesPresent[0]];
+
+        const marker = L.circleMarker([group.lat, group.lon], {
+          radius: markerSize(group.records.length),
+          color: "#ffffff",
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 0.85
+        }).bindPopup(popupHtml(group));
+
+        marker.addTo(markerLayer);
+      });
+
+      if (groups.length > 0) {
+        const bounds = L.latLngBounds(groups.map(g => [g.lat, g.lon]));
+        map.fitBounds(bounds.pad(0.35));
+      }
+    }
+
+    populateCountryFilter();
+    renderMap();
+
+    document.querySelectorAll('.categoryFilter').forEach(cb => cb.addEventListener('change', renderMap));
+    document.getElementById('countryFilter').addEventListener('change', renderMap);
+    document.getElementById('searchBox').addEventListener('input', renderMap);
+  </script>
 </body>
 </html>
